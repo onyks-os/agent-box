@@ -7,6 +7,9 @@
 # Extra folders or files, at the same path inside; repeat -m as many times as you like:
 #   agent-box -m ../shared-lib -m ~/data/sample.csv:rw opencode
 # They are read-only unless you add :rw. Options go before the command.
+# From a script or CI, add -T: no terminal in the box, so no popups and the agent's output
+# goes straight to stdout; connections not already allowed are refused at once.
+#   agent-box -T opencode run "fix the tests"
 # The files KUBECONFIG names are mounted too, read-only, and KUBECONFIG is passed in.
 #
 # Sessions and history of OpenCode, pi and dsh are the host's own folders, bound read-write.
@@ -62,11 +65,13 @@ check_path() {
 }
 
 extra=()
+notty=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -m|--mount) [[ $# -ge 2 ]] || die "$1 needs a path"; extra+=("$2"); shift 2 ;;
     --mount=*) extra+=("${1#*=}"); shift ;;
-    -h|--help) sed -n '2,9s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    -T|--no-tty) notty=(-T); shift ;;
+    -h|--help) sed -n '2,12s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; exit 0 ;;
     --) shift; break ;;
     *) break ;;
   esac
@@ -138,4 +143,4 @@ done
 seen=$(pwd -L)
 export PWD=$dir
 [[ "$seen" == "$dir" ]] || vols+=(-v "$dir:$seen:z")
-exec podman-compose -f "$here/compose.yaml" run --rm ${vols[@]+"${vols[@]}"} agent "$@"
+exec podman-compose -f "$here/compose.yaml" run --rm ${notty[@]+"${notty[@]}"} ${vols[@]+"${vols[@]}"} agent "$@"

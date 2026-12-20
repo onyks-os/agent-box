@@ -32,6 +32,13 @@ agent-box dsh headless "sistema i test"   # dsh senza interfaccia: un compito e 
 agent-box bash       # una shell nella stessa scatola, per provare (es. `curl https://example.com`)
 ```
 
+Da uno script o in CI aggiungi `-T`: niente terminale nella scatola, quindi niente popup, l'output dell'agente arriva dritto su stdout e le connessioni non già permesse vengono rifiutate subito.
+Senza `-T` podman crea comunque un terminale nella scatola, anche se tu non ne hai uno: l'agente gira dentro tmux e ogni connessione nuova aspetta un popup che nessuno vede, per `APPROVAL_TIMEOUT` secondi.
+
+```sh
+agent-box -T opencode run --auto "sistema i test"
+```
+
 Al primo avvio viene scaricata l'immagine da `ghcr.io/morrolinux` (circa 1,5 GB).
 Se il download non riesce, vengono costruite in locale dal `Containerfile`: servono alcuni minuti.
 L'immagine è firmata con cosign, puoi verificarle con:
